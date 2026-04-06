@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English B1 Study &amp; Exam</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; font-family: 'Outfit', sans-serif; }
+body { background: #0f1117; color: #e2e4e9; }
+
+.app-wrapper { height: 100%; width: 100%; overflow-y: auto; overflow-x: hidden; background: #0f1117; }
+
+/* Scrollbar */
+.app-wrapper::-webkit-scrollbar { width: 8px; }
+.app-wrapper::-webkit-scrollbar-track { background: #1a1d27; }
+.app-wrapper::-webkit-scrollbar-thumb { background: #3b3f51; border-radius: 4px; }
+
+/* Nav */
+.nav-btn { padding: 10px 16px; border-radius: 8px; font-weight: 500; transition: all .2s; cursor: pointer; border: none; font-family: 'Outfit'; font-size: 14px; }
+.nav-btn.active { background: var(--accent); color: #fff; }
+.nav-btn:not(.active) { background: transparent; color: #9ca0b0; }
+.nav-btn:not(.active):hover { background: #1e2130; color: #e2e4e9; }
+
+/* Cards */
+.topic-card { background: #181b25; border: 1px solid #2a2d3a; border-radius: 14px; padding: 28px; margin-bottom: 20px; transition: border-color .3s; }
+.topic-card:hover { border-color: var(--accent); }
+
+.example-box { background: #12141c; border-left: 3px solid var(--accent); padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 8px 0; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #c5c8d6; }
+
+.tip-box { background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.25); border-radius: 10px; padding: 14px 18px; margin: 12px 0; }
+
+.grammar-box { background: #1e2130; border-radius: 10px; padding: 16px 20px; margin: 12px 0; font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+
+/* Questions */
+.q-card { background: #181b25; border: 1px solid #2a2d3a; border-radius: 12px; padding: 22px; margin-bottom: 16px; transition: all .3s; }
+.q-card.correct { border-color: #22c55e; background: rgba(34,197,94,.06); }
+.q-card.incorrect { border-color: #ef4444; background: rgba(239,68,68,.06); }
+
+.opt-label { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; cursor: pointer; transition: background .2s; border: 1px solid transparent; }
+.opt-label:hover { background: #1e2130; }
+.opt-label input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; }
+.opt-label.selected-correct { background: rgba(34,197,94,.1); border-color: #22c55e; }
+.opt-label.selected-wrong { background: rgba(239,68,68,.1); border-color: #ef4444; }
+.opt-label.was-correct { background: rgba(34,197,94,.06); border-color: rgba(34,197,94,.4); }
+
+input[type="text"], textarea {
+  background: #12141c; border: 1px solid #2a2d3a; border-radius: 8px; padding: 10px 14px;
+  color: #e2e4e9; font-family: 'Outfit'; font-size: 15px; width: 100%; transition: border-color .2s;
+}
+input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+.submit-btn {
+  background: var(--accent); color: #fff; border: none; padding: 14px 36px; border-radius: 10px;
+  font-size: 16px; font-weight: 600; cursor: pointer; font-family: 'Outfit'; transition: all .2s;
+}
+.submit-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+.submit-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* Results overlay */
+.results-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center;
+  justify-content: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+.results-overlay.show { opacity: 1; pointer-events: all; }
+.results-panel {
+  background: #181b25; border: 1px solid #2a2d3a; border-radius: 16px; padding: 32px;
+  max-width: 600px; width: 90%; max-height: 80%; overflow-y: auto;
+}
+
+/* Sidebar nav for topics */
+.sidebar-item { padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; color: #9ca0b0; transition: all .2s; }
+.sidebar-item:hover, .sidebar-item.active { background: #1e2130; color: var(--accent); }
+
+/* Section tabs in exam */
+.exam-tab { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid #2a2d3a; transition: all .2s; background: transparent; color: #9ca0b0; font-family: 'Outfit'; }
+.exam-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.exam-tab:not(.active):hover { border-color: #3b3f51; color: #e2e4e9; }
+
+/* Anim */
+@keyframes fadeUp { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+.fade-up { animation: fadeUp .4s ease both; }
+
+/* Progress bar */
+.progress-track { background: #1a1d27; height: 6px; border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width .5s ease; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="app-wrapper" id="appWrapper" style="--accent: #6366f1;">
+   <!-- Top nav -->
+   <header id="topHeader" style="background: #13151e; border-bottom: 1px solid #2a2d3a; position: sticky; top: 0; z-index: 50;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+     <h1 id="siteTitle" style="font-size: 20px; font-weight: 700; margin: 0;"><span style="color: #6366f1;">📘</span> English B1 Study &amp; Exam</h1>
+     <nav style="display: flex; gap: 6px;" id="mainNav">
+      <button class="nav-btn active" data-section="study" onclick="showSection('study')"> <i data-lucide="book-open" style="width:15px;height:15px;display:inline;vertical-align:middle;margin-right:4px;"></i> Estudio </button> <button class="nav-btn" data-section="exam" onclick="showSection('exam')"> <i data-lucide="file-text" style="width:15px;height:15px;display:inline;vertical-align:middle;margin-right:4px;"></i> Examen </button>
+     </nav>
+    </div>
+   </header><!-- STUDY SECTION -->
+   <div id="studySection" style="max-width: 900px; margin: 0 auto; padding: 24px;">
+    <!-- Topic navigation pills -->
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px;" id="topicPills"></div>
+    <div id="studyContent"></div>
+   </div><!-- EXAM SECTION -->
+   <div id="examSection" style="max-width: 900px; margin: 0 auto; padding: 24px; display: none;">
+    <div style="margin-bottom: 20px;">
+     <h2 style="font-size: 26px; font-weight: 700; margin: 0 0 6px;">📝 Examen Integral B1</h2>
+     <p style="color: #9ca0b0; margin: 0;">Completa todas las secciones. Haz clic en "Enviar Examen" al finalizar.</p>
+     <div class="progress-track" style="margin-top:14px;">
+      <div class="progress-fill" id="examProgress" style="width:0%"></div>
+     </div>
+     <p style="font-size:12px;color:#6b7080;margin-top:4px;" id="progressLabel">0% completado</p>
+    </div><!-- Exam tabs -->
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;" id="examTabs"></div>
+    <div id="examContent"></div>
+    <div style="text-align:center;margin:32px 0;">
+     <button class="submit-btn" id="submitExam" onclick="submitExam()"> <i data-lucide="send" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:6px;"></i> Enviar Examen </button>
+    </div>
+   </div><!-- Results overlay -->
+   <div class="results-overlay" id="resultsOverlay">
+    <div class="results-panel">
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h3 style="font-size:22px;font-weight:700;margin:0;">📊 Resultados</h3><button onclick="closeResults()" style="background:none;border:none;color:#9ca0b0;cursor:pointer;font-size:20px;">✕</button>
+     </div>
+     <div id="resultsBody"></div>
+     <div style="text-align:center;margin-top:20px;">
+      <button class="submit-btn" onclick="closeResults()">Cerrar</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+// ═══════════════════════════════════════
+// STUDY CONTENT DATA
+// ═══════════════════════════════════════
+const topics = [
+  {
+    id:'past-simple', title:'Pasado Simple', icon:'⏪',
+    definition:'El pasado simple (Simple Past) se usa para hablar de acciones que comenzaron y terminaron en un momento específico del pasado.',
+    structure:'Afirmativa: Sujeto + verbo en pasado + complemento\nNegativa: Sujeto + did not (didn\'t) + verbo base + complemento\nInterrogativa: Did + sujeto + verbo base + complemento?',
+    examples:['I <b>visited</b> my grandmother last weekend.','She <b>didn\'t go</b> to the party yesterday.','<b>Did</b> you <b>finish</b> your homework?','They <b>traveled</b> to Spain in 2019.'],
+    tips:['El auxiliar "did" solo aparece en negativas e interrogativas.','Con "did/didn\'t", el verbo principal va en forma base (no conjugado).','Marcadores de tiempo comunes: yesterday, last week, in 2020, ago.']
+  },
+  {
+    id:'regular-verbs', title:'Verbos Regulares', icon:'✅',
+    definition:'Los verbos regulares forman el pasado añadiendo "-ed" al verbo base. Siguen un patrón predecible.',
+    structure:'Verbo base + -ed\nReglas ortográficas:\n• Verbo termina en "e" → solo añadir "-d": live → lived\n• Consonante + "y" → cambiar "y" por "ied": study → studied\n• CVC corto → duplicar última consonante: stop → stopped',
+    examples:['I <b>walked</b> to school. (walk → walked)','She <b>studied</b> English for two hours. (study → studied)','They <b>played</b> soccer after class. (play → played)','He <b>stopped</b> the car suddenly. (stop → stopped)'],
+    tips:['La pronunciación de "-ed" varía: /t/ (walked), /d/ (played), /ɪd/ (wanted).','Practica agrupando verbos por su pronunciación final.']
+  },
+  {
+    id:'present-vs-past', title:'Presente vs Pasado', icon:'🔄',
+    definition:'Comparar el presente simple con el pasado simple ayuda a entender cuándo usar cada tiempo verbal.',
+    structure:'Presente: I work every day. (hábitos, rutinas actuales)\nPasado: I worked yesterday. (acciones terminadas en el pasado)\n\nPresente: She doesn\'t like coffee.\nPasado: She didn\'t like coffee when she was young.',
+    examples:['Presente: I <b>eat</b> breakfast at 7. → Pasado: I <b>ate</b> breakfast at 7 yesterday.','Presente: He <b>goes</b> to the gym. → Pasado: He <b>went</b> to the gym last Monday.','Presente: <b>Do</b> you <b>speak</b> French? → Pasado: <b>Did</b> you <b>speak</b> French in school?'],
+    tips:['El presente usa do/does como auxiliar; el pasado usa did.','No mezcles tiempos verbales en la misma oración a menos que haya una razón lógica.']
+  },
+  {
+    id:'irregular-verbs', title:'Verbos Irregulares', icon:'🔀',
+    definition:'Los verbos irregulares no siguen la regla de añadir "-ed". Cada uno tiene su propia forma en pasado que debes memorizar.',
+    structure:'No hay una regla fija. Hay que aprender cada verbo individualmente.\nEjemplos comunes:\ngo → went | see → saw | eat → ate | take → took\ncome → came | buy → bought | think → thought | write → wrote',
+    examples:['I <b>went</b> to the cinema last night. (go → went)','She <b>saw</b> a beautiful sunset. (see → saw)','We <b>ate</b> pizza for dinner. (eat → ate)','He <b>bought</b> a new laptop. (buy → bought)'],
+    tips:['Agrúpalos por patrones similares: think→thought, buy→bought, bring→brought.','Crea flashcards con el infinitivo de un lado y el pasado del otro.','Algunos no cambian: put→put, cut→cut, read→read (pero la pronunciación cambia).']
+  },
+  {
+    id:'past-questions', title:'Preguntas en Pasado', icon:'❓',
+    definition:'Para formar preguntas en pasado simple, usamos el auxiliar "did" + sujeto + verbo en forma base.',
+    structure:'Yes/No Questions: Did + sujeto + verbo base?\nWH Questions: WH word + did + sujeto + verbo base?\n\nRespuestas cortas: Yes, I did. / No, I didn\'t.',
+    examples:['<b>Did</b> you <b>go</b> to the concert? — Yes, I did.','<b>What did</b> you <b>do</b> last weekend? — I visited my cousins.','<b>Where did</b> she <b>study</b>? — She studied in London.','<b>Why did</b> they <b>leave</b> early? — Because they were tired.'],
+    tips:['El verbo principal SIEMPRE va en forma base después de "did".','Nunca digas "Did you went?" → Lo correcto es "Did you go?"','Las WH words más comunes: What, Where, When, Why, Who, How.']
+  },
+  {
+    id:'used-to-would', title:'Used to & Would', icon:'🕰️',
+    definition:'"Used to" describe hábitos o estados pasados que ya no son verdad. "Would" describe acciones repetidas en el pasado (no estados).',
+    structure:'Used to: Sujeto + used to + verbo base (hábitos y estados)\nWould: Sujeto + would + verbo base (solo acciones repetidas)\n\nNegativo: didn\'t use to / wouldn\'t\nPregunta: Did + sujeto + use to + verbo base?',
+    examples:['I <b>used to</b> play the piano when I was a child. (ya no lo hago)','She <b>used to</b> live in Paris. (estado → no se puede usar "would" aquí)','Every summer, we <b>would</b> go to the beach and build sandcastles.','He <b>didn\'t use to</b> like vegetables, but now he loves them.'],
+    tips:['"Would" NO se usa con estados (be, have, like, know). Solo "used to" funciona ahí.','Ambos solo se refieren al pasado, nunca al presente.','En negativa e interrogativa se escribe "use to" (sin "d").']
+  },
+  {
+    id:'too-much-many', title:'Too much / Too many', icon:'📊',
+    definition:'"Too much" se usa con sustantivos incontables y "too many" con sustantivos contables para indicar exceso.',
+    structure:'Too much + sustantivo incontable (water, time, money, noise)\nToo many + sustantivo contable plural (books, people, cars, problems)\n\nToo much también puede modificar verbos: "I eat too much."',
+    examples:['There is <b>too much</b> sugar in this coffee.','There are <b>too many</b> students in this classroom.','She spends <b>too much</b> money on clothes.','He has <b>too many</b> responsibilities at work.'],
+    tips:['Truco: si puedes contar el sustantivo → too many. Si no → too much.','Too much/many siempre implica algo negativo o un problema.']
+  },
+  {
+    id:'too-enough-very', title:'Too / Enough / Very', icon:'⚖️',
+    definition:'"Too" indica exceso (negativo). "Enough" indica cantidad suficiente. "Very" intensifica sin connotación negativa.',
+    structure:'Too + adjetivo/adverbio: The exam is too difficult.\nAdjetivo/adverbio + enough: She is old enough to drive.\nEnough + sustantivo: We have enough time.\nVery + adjetivo/adverbio: The movie was very interesting.',
+    examples:['This soup is <b>too</b> hot to eat. (exceso negativo)','She isn\'t tall <b>enough</b> to reach the shelf. (insuficiente)','We have <b>enough</b> chairs for everyone. (suficiente)','The concert was <b>very</b> exciting! (intensificación positiva)'],
+    tips:['"Too" implica un problema; "very" no. "It\'s very hot" ≠ "It\'s too hot."','"Enough" va DESPUÉS del adjetivo pero ANTES del sustantivo.']
+  },
+  {
+    id:'relative-clauses', title:'Relative Clauses', icon:'🔗',
+    definition:'Las cláusulas relativas dan información extra sobre un sustantivo usando pronombres relativos: who, which, that, where, whose.',
+    structure:'Who → personas: The woman <b>who</b> called you is my aunt.\nWhich → cosas/animales: The book <b>which</b> I read was fascinating.\nThat → personas o cosas (informal): The car <b>that</b> he bought is red.\nWhere → lugares: The restaurant <b>where</b> we ate was excellent.\nWhose → posesión: The student <b>whose</b> phone rang left the room.',
+    examples:['I have a friend <b>who</b> speaks five languages.','This is the movie <b>that</b> won the Oscar.','The city <b>where</b> I was born is very small.','The teacher <b>whose</b> class I enjoy most is retiring.'],
+    tips:['En cláusulas definitorias (esenciales), "that" puede reemplazar a "who" o "which".','En cláusulas no definitorias (extra info entre comas), NO se usa "that".','Si el pronombre relativo es objeto, puede omitirse: "The book (that) I read…"']
+  },
+  {
+    id:'phrasal-verbs', title:'Multi-word Verbs (Phrasal Verbs)', icon:'🧩',
+    definition:'Los phrasal verbs son verbos compuestos por un verbo + partícula (preposición/adverbio) cuyo significado cambia.',
+    structure:'Verbo + partícula = nuevo significado\nSeparables: I turned the lights off. / I turned off the lights.\nInseparables: She looks after her brother. (NO: She looks her brother after.)',
+    examples:['<b>Give up</b> = rendirse: Don\'t give up on your dreams!','<b>Look forward to</b> = esperar con ganas: I look forward to seeing you.','<b>Turn on/off</b> = encender/apagar: Please turn off the TV.','<b>Find out</b> = descubrir: I found out the truth yesterday.','<b>Get along with</b> = llevarse bien: She gets along with everyone.'],
+    tips:['Aprende phrasal verbs en contexto, no como listas aisladas.','Los separables permiten poner el objeto en medio: "turn it off" (nunca "turn off it" con pronombres).','Los más comunes: get up, look for, put on, take off, come back, go on, set up, break down.']
+  },
+  {
+    id:'quantifiers', title:'Quantifiers', icon:'🔢',
+    definition:'Los cuantificadores indican cantidad. Se usan con sustantivos contables e incontables según reglas específicas.',
+    structure:'Contables: (a) few, many, some, any, several, enough\nIncontables: (a) little, much, some, any, enough\nAmbos: a lot of, lots of, plenty of, no, enough',
+    examples:[
+      '<b>A little</b> (un poco, incontable positivo): I have <b>a little</b> money saved. / There\'s <b>a little</b> milk left.',
+      '<b>Little</b> (casi nada, incontable negativo): There is <b>little</b> hope of finding them. / He showed <b>little</b> interest.',
+      '<b>A few</b> (algunos, contable positivo): I have <b>a few</b> friends in London. / She read <b>a few</b> pages.',
+      '<b>Few</b> (casi ninguno, contable negativo): <b>Few</b> people understood the lecture. / He has <b>few</b> options.',
+      '<b>Much</b> (mucho, incontable, neg/preg): I don\'t have <b>much</b> time. / Is there <b>much</b> traffic?',
+      '<b>Many</b> (muchos, contable, neg/preg): There aren\'t <b>many</b> seats left. / How <b>many</b> languages do you speak?',
+      '<b>Some</b> (algo/algunos, afirmativa): I\'d like <b>some</b> water. / There are <b>some</b> cookies on the table.',
+      '<b>Any</b> (algo/ninguno, neg/preg): Do you have <b>any</b> questions? / I don\'t have <b>any</b> money.',
+      '<b>So</b> (tan/tanto, enfático): There were <b>so</b> many people! / She has <b>so</b> much energy.',
+      '<b>Too</b> (demasiado, negativo): It\'s <b>too</b> expensive. / There are <b>too</b> many errors.',
+      '<b>Enough</b> (suficiente): Do we have <b>enough</b> food? / She is smart <b>enough</b> to pass.',
+      '<b>Quite</b> (bastante): The movie was <b>quite</b> good. / It\'s <b>quite</b> cold outside.',
+      '<b>Very</b> (muy): He is <b>very</b> talented. / The exam was <b>very</b> difficult.',
+      '<b>Pretty</b> (bastante, informal): The test was <b>pretty</b> easy. / She\'s <b>pretty</b> good at chess.',
+      '<b>A lot (of)</b> (mucho/muchos): I drink <b>a lot of</b> coffee. / She travels <b>a lot</b>.'
+    ],
+    tips:['"A little/a few" son positivos (hay algo). "Little/few" sin "a" son negativos (casi nada).','Usa "much/many" en negativas y preguntas; "a lot of" en afirmativas.','En inglés informal, "pretty" = "quite" = bastante.','Some se usa en ofrecimientos: "Would you like some tea?"']
+  }
+];
+
+// ═══════════════════════════════════════
+// EXAM DATA
+// ═══════════════════════════════════════
+
+const mcQuestions = [
+  {q:'Yesterday, I ___ to the supermarket.',o:['go','goes','went','going'],a:2},
+  {q:'She didn\'t ___ the answer to the question.',o:['knew','know','knows','knowing'],a:1},
+  {q:'___ you visit your grandparents last Sunday?',o:['Do','Does','Did','Are'],a:2},
+  {q:'When I was a child, I ___ play in the park every day.',o:['use to','used to','would to','using to'],a:1},
+  {q:'There are too ___ cars on the road during rush hour.',o:['much','many','lot','enough'],a:1},
+  {q:'I don\'t have ___ money to buy that jacket.',o:['too','enough','many','very'],a:1},
+  {q:'The woman ___ lives next door is a doctor.',o:['which','where','who','whose'],a:2},
+  {q:'He decided to give ___ smoking last year.',o:['out','up','off','in'],a:1},
+  {q:'There is ___ milk in the fridge. We need to buy more.',o:['a few','little','many','few'],a:1},
+  {q:'The restaurant ___ we had dinner was fantastic.',o:['who','which','where','whose'],a:2},
+  {q:'She ___ very hard for the exam, but she still failed.',o:['study','studied','studies','studying'],a:1},
+  {q:'I ___ to like broccoli, but now I love it.',o:['didn\'t used','didn\'t use','don\'t used','wasn\'t use'],a:1},
+  {q:'How ___ sugar do you want in your coffee?',o:['many','few','much','lot'],a:2},
+  {q:'The book ___ I borrowed from the library was amazing.',o:['who','that','where','whose'],a:1},
+  {q:'Could you please turn ___ the music? It\'s too loud.',o:['up','on','down','in'],a:2},
+  {q:'She is ___ enough to drive a car. She got her license.',o:['young','old','small','new'],a:1},
+  {q:'___ did you do after the meeting yesterday?',o:['Who','Where','What','Which'],a:2},
+  {q:'There were ___ many people at the concert that we couldn\'t find seats.',o:['too','very','so','quite'],a:2},
+  {q:'The student ___ phone rang during class apologized.',o:['who','which','whose','that'],a:2},
+  {q:'Every winter, my family ___ go skiing in the mountains.',o:['would','used','use to','will'],a:0}
+];
+
+const readingText = `Last summer, my family and I decided to visit a small village in the south of England called Whitstable. We used to go there every year when I was a child, but we hadn't been back for over ten years. The village has changed quite a lot since then. There are too many tourists now, and many of the old shops have closed down. However, the seafood restaurant where we always used to eat was still there. We were so happy to find out that the owner, Mrs. Collins, who is now in her seventies, still runs the place. She remembered my parents and gave us the best table by the window. The food was very good — we had enough fish and chips for everyone. My little brother, who had never been to Whitstable before, said it was pretty amazing. After lunch, we walked along the beach. There were a few people flying kites, and the weather was quite warm for September. I looked forward to coming back again soon. Overall, it was a wonderful trip that brought back many happy memories.`;
+
+const readingQuestions = [
+  {q:'Where did the family go last summer?',o:['To a city in France','To a village in southern England','To a beach in Spain','To London'],a:1},
+  {q:'How often did they use to visit Whitstable?',o:['Every month','Twice a year','Every year','Every summer only'],a:2},
+  {q:'What has changed in the village?',o:['The weather','The people are unfriendly','There are too many tourists','The beach disappeared'],a:2},
+  {q:'Who is Mrs. Collins?',o:['A tourist','The restaurant owner','A family friend','A teacher'],a:1},
+  {q:'How old is Mrs. Collins approximately?',o:['In her fifties','In her sixties','In her seventies','In her eighties'],a:2},
+  {q:'What did they eat at the restaurant?',o:['Pizza','Pasta','Seafood / fish and chips','Sandwiches'],a:2},
+  {q:'Who had never been to Whitstable before?',o:['The narrator','The father','The mother','The little brother'],a:3},
+  {q:'What was the weather like?',o:['Cold and rainy','Very hot','Quite warm','Freezing'],a:2},
+  {q:'What were some people doing on the beach?',o:['Swimming','Flying kites','Playing football','Surfing'],a:1},
+  {q:'How did the narrator feel about the trip?',o:['Disappointed','Bored','Happy and nostalgic','Angry'],a:2}
+];
+
+const fillQuestions = [
+  {q:'I ___ (not/see) that movie yet. Yesterday I ___ (watch) a documentary instead.',a:['didn\'t see','watched']},
+  {q:'She ___ (use to/play) tennis when she was younger.',a:['used to play']},
+  {q:'There aren\'t ___ (enough/chair) for all the guests.',a:['enough chairs']},
+  {q:'The hotel ___ (where/we/stay) was near the beach.',a:['where we stayed']},
+  {q:'He needs to look ___ (up/for/after) his little sister today.',a:['after']},
+  {q:'I have ___ (a few/a little) questions about the homework.',a:['a few']},
+  {q:'She was ___ (too/very) tired ___ (to/for) continue working.',a:['too','to']},
+  {q:'___ (How much/How many) countries have you visited?',a:['How many']},
+  {q:'The teacher ___ (who/which) taught us last year has retired.',a:['who']},
+  {q:'They ___ (find out/give up) that the flight was cancelled.',a:['found out']}
+];
+
+const rewriteQuestions = [
+  {q:'I eat breakfast at 8:00 every morning.', hint:'yesterday', a:'I ate breakfast at 8:00 yesterday morning.'},
+  {q:'She goes to the gym three times a week.', hint:'last week', a:'She went to the gym three times last week.'},
+  {q:'They don\'t watch TV on weekdays.', hint:'last Monday', a:'They didn\'t watch TV last Monday.'},
+  {q:'Do you speak English at work?', hint:'at the meeting yesterday', a:'Did you speak English at the meeting yesterday?'},
+  {q:'He buys coffee every morning.', hint:'yesterday morning', a:'He bought coffee yesterday morning.'},
+  {q:'We take the bus to school.', hint:'last Friday', a:'We took the bus to school last Friday.'},
+  {q:'She writes emails to her clients.', hint:'yesterday afternoon', a:'She wrote emails to her clients yesterday afternoon.'},
+  {q:'I don\'t understand the lesson.', hint:'last class', a:'I didn\'t understand the lesson last class.'},
+  {q:'Does he play soccer on weekends?', hint:'last weekend', a:'Did he play soccer last weekend?'},
+  {q:'They make dinner together every night.', hint:'last night', a:'They made dinner together last night.'}
+];
+
+const imageDescQuestions = [
+  {desc:'🏖️ Una familia en la playa: padres sentados, niños jugando en la arena, sol brillante, olas.', hint:'Describe what you see. Use past simple if narrating.'},
+  {desc:'🎓 Una ceremonia de graduación: estudiantes con togas, familias aplaudiendo, escenario decorado.', hint:'Describe the event. Use relative clauses if possible.'},
+  {desc:'🍳 Una cocina ocupada: una persona cocinando, ingredientes sobre la mesa, vapor saliendo de una olla.', hint:'Describe the scene. Use quantifiers (some, many, a lot of).'},
+  {desc:'🚌 Una parada de autobús lluviosa: personas con paraguas, un autobús llegando, charcos en el suelo.', hint:'Describe what happened. Use "too much/many" or "enough".'},
+  {desc:'📚 Una biblioteca silenciosa: estudiantes leyendo, estantes llenos de libros, una persona buscando un libro.', hint:'Describe using relative clauses (who, where, that).'}
+];
+
+const listeningScript = `
+A: Hey Sarah, how was your weekend?
+B: It was great, actually! I went to that new Italian restaurant downtown — the one where Maria works.
+A: Oh, I've heard about it! Did you like the food?
+B: Yes, the pasta was very good, but there were too many people. We had to wait for about forty minutes.
+A: That's quite a long wait. Who did you go with?
+B: I went with a few friends from university. Tom, who used to live in Italy, said the food was pretty authentic.
+A: Nice! I would love to try it. Was it expensive?
+B: Not too much. We had enough money to pay for everything and even leave a good tip.
+A: Sounds like a lovely evening. I used to go out every weekend, but now I don't have enough time.
+B: I know what you mean. We should find out when they have fewer customers and go together!
+A: That's a great idea! I look forward to it.
+`;
+
+const listeningQuestions = [
+  {q:'Where did Sarah go on the weekend?',o:['To a French restaurant','To an Italian restaurant','To a café','To a cinema'],a:1},
+  {q:'What was the problem at the restaurant?',o:['The food was bad','It was too expensive','There were too many people','It was closed'],a:2},
+  {q:'How long did they wait?',o:['20 minutes','30 minutes','40 minutes','An hour'],a:2},
+  {q:'Who is Tom?',o:['Sarah\'s brother','A friend from university','The restaurant owner','A waiter'],a:1},
+  {q:'What did Tom say about the food?',o:['It was terrible','It was too salty','It was pretty authentic','It was too expensive'],a:2},
+  {q:'Was the restaurant expensive?',o:['Very expensive','Not too much','Free','They didn\'t pay'],a:1},
+  {q:'What does Speaker A used to do every weekend?',o:['Cook at home','Study','Go out','Exercise'],a:2},
+  {q:'Why doesn\'t Speaker A go out often now?',o:['No money','No friends','Not enough time','Lives far away'],a:2},
+  {q:'What do they plan to do?',o:['Cook at home','Go to the restaurant together','Visit Maria','Travel to Italy'],a:1},
+  {q:'Which phrasal verb does Sarah use?',o:['give up','turn off','find out','look after'],a:2}
+];
+
+// ═══════════════════════════════════════
+// RENDER STUDY SECTION
+// ═══════════════════════════════════════
+function renderStudy() {
+  const pills = document.getElementById('topicPills');
+  pills.innerHTML = topics.map((t,i) => `<button class="sidebar-item ${i===0?'active':''}" onclick="scrollToTopic('${t.id}',this)">${t.icon} ${t.title}</button>`).join('');
+
+  const container = document.getElementById('studyContent');
+  container.innerHTML = topics.map(t => {
+    const exHtml = t.examples.map(e => `<div class="example-box">${e}</div>`).join('');
+    const tipHtml = t.tips.map(tip => `<div class="tip-box">💡 ${tip}</div>`).join('');
+    const structHtml = t.structure.replace(/\n/g,'<br>');
+    return `
+    <div class="topic-card fade-up" id="topic-${t.id}">
+      <h2 style="font-size:22px;font-weight:700;margin:0 0 6px;">${t.icon} ${t.title}</h2>
+      <p style="color:#b0b4c4;margin:0 0 16px;line-height:1.6;">${t.definition}</p>
+      <h3 style="font-size:15px;font-weight:600;color:#9ca0b0;margin:0 0 8px;">📐 Estructura</h3>
+      <div class="grammar-box">${structHtml}</div>
+      <h3 style="font-size:15px;font-weight:600;color:#9ca0b0;margin:16px 0 8px;">📝 Ejemplos</h3>
+      ${exHtml}
+      <h3 style="font-size:15px;font-weight:600;color:#9ca0b0;margin:16px 0 8px;">💡 Tips</h3>
+      ${tipHtml}
+    </div>`;
+  }).join('');
+}
+
+function scrollToTopic(id, btn) {
+  document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('topic-'+id)?.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ═══════════════════════════════════════
+// RENDER EXAM
+// ═══════════════════════════════════════
+const examSections = [
+  {id:'mc', label:'Opción Múltiple', icon:'1️⃣'},
+  {id:'reading', label:'Lectura', icon:'2️⃣'},
+  {id:'fill', label:'Completar', icon:'3️⃣'},
+  {id:'rewrite', label:'Reescribir', icon:'4️⃣'},
+  {id:'images', label:'Imágenes', icon:'5️⃣'},
+  {id:'listening', label:'Escucha', icon:'6️⃣'},
+  {id:'writing', label:'Escritura', icon:'7️⃣'}
+];
+
+let currentExamTab = 'mc';
+
+function renderExam() {
+  const tabs = document.getElementById('examTabs');
+  tabs.innerHTML = examSections.map(s => `<button class="exam-tab ${s.id==='mc'?'active':''}" onclick="showExamTab('${s.id}',this)">${s.icon} ${s.label}</button>`).join('');
+
+  const c = document.getElementById('examContent');
+  c.innerHTML = `
+    <div id="exam-mc">${renderMC()}</div>
+    <div id="exam-reading" style="display:none">${renderReading()}</div>
+    <div id="exam-fill" style="display:none">${renderFill()}</div>
+    <div id="exam-rewrite" style="display:none">${renderRewrite()}</div>
+    <div id="exam-images" style="display:none">${renderImages()}</div>
+    <div id="exam-listening" style="display:none">${renderListening()}</div>
+    <div id="exam-writing" style="display:none">${renderWriting()}</div>
+  `;
+}
+
+function showExamTab(id, btn) {
+  currentExamTab = id;
+  document.querySelectorAll('.exam-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  examSections.forEach(s => {
+    document.getElementById('exam-'+s.id).style.display = s.id===id ? 'block':'none';
+  });
+}
+
+function renderMC() {
+  return '<h3 style="font-size:18px;font-weight:600;margin:0 0 16px;">Sección 1: Opción Múltiple (20 preguntas)</h3>' +
+    mcQuestions.map((q,i) => `
+    <div class="q-card" id="mc-${i}">
+      <p style="font-weight:500;margin:0 0 10px;">${i+1}. ${q.q}</p>
+      ${q.o.map((o,j) => `<label class="opt-label"><input type="radio" name="mc${i}" value="${j}" onchange="updateProgress()"> ${o}</label>`).join('')}
+    </div>`).join('');
+}
+
+function renderReading() {
+  return `<h3 style="font-size:18px;font-weight:600;margin:0 0 16px;">Sección 2: Comprensión Lectora</h3>
+  <div class="topic-card" style="margin-bottom:20px;">
+    <p style="line-height:1.8;font-size:15px;color:#c5c8d6;">${readingText}</p>
+  </div>` +
+  readingQuestions.map((q,i) => `
+  <div class="q-card" id="rq-${i}">
+    <p style="font-weight:500;margin:0 0 10px;">${i+1}. ${q.q}</p>
+    ${q.o.map((o,j) => `<label class="opt-label"><input type="radio" name="rq${i}" value="${j}" onchange="updateProgress()"> ${o}</label>`).join('')}
+  </div>`).join('');
+}
+
+function renderFill() {
+  return '<h3 style="font-size:18px;font-weight:600;margin:0 0 16px;">Sección 3: Completar Frases (10 preguntas)</h3>' +
+    fillQuestions.map((q,i) => `
+    <div class="q-card" id="fq-${i}">
+      <p style="font-weight:500;margin:0 0 10px;">${i+1}. ${q.q}</p>
+      <input type="text" placeholder="Escribe tu respuesta..." id="fill-${i}" oninput="updateProgress()">
+      <p style="font-size:12px;color:#6b7080;margin:6px 0 0;">Respuesta(s) esperada(s): ${q.a.join(', ')}</p>
+    </div>`).join('');
+}
+
+function renderRewrite() {
+  return '<h3 style="font-size:18px;font-weight:600;margin:0 0 16px;">Sección 4: Reescribir en Pasado Simple (10 frases)</h3>' +
+    rewriteQuestions.map((q,i) => `
+    <div class="q-card" id="rw-${i}">
+      <p style="font-weight:500;margin:0 0 4px;">${i+1}. ${q.q}</p>
+      <p style="font-size:13px;color:#6b7080;margin:0 0 10px;">Pista: usa "<b>${q.hint}</b>"</p>
+      <input type="text" placeholder="Reescribe la frase en pasado..." id="rewrite-${i}" oninput="updateProgress()">
+    </div>`).join('');
+}
+
+function renderImages() {
+  return '<h3 style="font-size:18px;font-weight:600;margin:0 0 16px;">Sección 5: Descripción de Imágenes (5 preguntas)</h3><p style="color:#9ca0b0;margin:0 0 16px;">Observa la escena descrita y escribe una descripción en inglés (mínimo 2 oraciones).</p>' +
+    imageDescQuestions.map((q,i) => `
+    <div class="q-card" id="img-${i}">
+      <div style="font-size:48px;text-align:center;padding:16px;">${q.desc.split(' ')[0]}</div>
+      <p style="font-weight:500;margin:0 0 4px;">${i+1}. ${q.desc}</p>
+      <p style="font-size:13px;color:#6b7080;margin:0 0 10px;">${q.hint}</p>
+      <textarea rows="3" placeholder="Write your description in English..." id="imgdesc-${i}" oninput="updateProgress()"></textarea>
+    </div>`).join('');
+}
+
+function renderListening() {
+  return `<h3 style="font-size:18px;font-weight:600;margin:0 0 16px;">Sección 6: Comprensión Auditiva</h3>
+  <div class="topic-card" style="margin-bottom:16px;">
+    <p style="font-weight:600;margin:0 0 8px;">🔊 Conversación (Lee/escucha el diálogo):</p>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button id="playBtn" onclick="speakListening()" class="submit-btn" style="padding:8px 20px;font-size:14px;">
+        <i data-lucide="play" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px;"></i> Reproducir
+      </button>
+      <button id="pauseBtn" onclick="pauseListening()" class="submit-btn" style="padding:8px 20px;font-size:14px;background:#6b7080;display:none;">
+        <i data-lucide="pause" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px;"></i> Pausar
+      </button>
+      <button id="stopBtn" onclick="stopListening()" class="submit-btn" style="padding:8px 20px;font-size:14px;background:#ef4444;">
+        <i data-lucide="square" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px;"></i> Detener
+      </button>
+    </div>
+    <pre style="background:#12141c;padding:16px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:13px;white-space:pre-wrap;color:#c5c8d6;line-height:1.7;max-height:300px;overflow-y:auto;">${listeningScript.trim()}</pre>
+  </div>` +
+  listeningQuestions.map((q,i) => `
+  <div class="q-card" id="lq-${i}">
+    <p style="font-weight:500;margin:0 0 10px;">${i+1}. ${q.q}</p>
+    ${q.o.map((o,j) => `<label class="opt-label"><input type="radio" name="lq${i}" value="${j}" onchange="updateProgress()"> ${o}</label>`).join('')}
+  </div>`).join('');
+}
+
+function renderWriting() {
+  return `<h3 style="font-size:18px;font-weight:600;margin:0 0 16px;">Sección 7: Escritura</h3>
+  <div class="topic-card">
+    <p style="font-weight:600;margin:0 0 8px;">✍️ Instrucciones:</p>
+    <p style="color:#b0b4c4;line-height:1.7;">Escribe un texto en inglés de <b>mínimo 150 palabras</b> sobre el siguiente tema:</p>
+    <div class="grammar-box" style="margin:12px 0;">
+      <b>"Describe a memorable experience from your past. What happened? Who were you with? How did you feel? What did you learn from it?"</b>
+    </div>
+    <p style="color:#9ca0b0;font-size:13px;margin:0 0 12px;">Tu texto debe incluir: pasado simple, verbos regulares e irregulares, "used to" o "would", al menos una relative clause, cuantificadores, y phrasal verbs.</p>
+    <textarea rows="10" placeholder="Write your text here (minimum 150 words)..." id="writing-main" oninput="updateWordCount();updateProgress()"></textarea>
+    <p style="font-size:13px;margin:8px 0 0;" id="wordCount">Palabras: 0 / 150</p>
+  </div>`;
+}
+
+function updateWordCount() {
+  const text = document.getElementById('writing-main')?.value || '';
+  const count = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const el = document.getElementById('wordCount');
+  if(el) el.innerHTML = `Palabras: <span style="color:${count>=150?'#22c55e':'#ef4444'}">${count}</span> / 150`;
+}
+
+// Speech synthesis for listening
+let listeningTimeouts = [];
+let listeningIsPaused = false;
+let listeningPausedTime = 0;
+
+function speakListening() {
+  if(!('speechSynthesis' in window)) return;
+  
+  if(listeningIsPaused) {
+    // Resume from pause
+    listeningIsPaused = false;
+    window.speechSynthesis.resume();
+    document.getElementById('playBtn').style.display = 'none';
+    document.getElementById('pauseBtn').style.display = 'block';
+    return;
+  }
+  
+  // Start fresh
+  window.speechSynthesis.cancel();
+  listeningTimeouts.forEach(t => clearTimeout(t));
+  listeningTimeouts = [];
+  listeningIsPaused = false;
+  
+  const lines = listeningScript.trim().split('\n').filter(l=>l.trim());
+  let delay = 0;
+  
+  lines.forEach(line => {
+    const clean = line.replace(/^[AB]:\s*/,'').trim();
+    if(!clean) return;
+    
+    const timeout = setTimeout(()=>{
+      if(!listeningIsPaused) {
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = 'en-US'; u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+      }
+    }, delay);
+    
+    listeningTimeouts.push(timeout);
+    delay += clean.length * 60 + 800;
+  });
+  
+  document.getElementById('playBtn').style.display = 'none';
+  document.getElementById('pauseBtn').style.display = 'block';
+}
+
+function pauseListening() {
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.pause();
+  listeningIsPaused = true;
+  document.getElementById('pauseBtn').style.display = 'none';
+  document.getElementById('playBtn').style.display = 'block';
+  document.getElementById('playBtn').innerHTML = '<i data-lucide="play" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px;"></i> Reanudar';
+  lucide.createIcons();
+}
+
+function stopListening() {
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  listeningTimeouts.forEach(t => clearTimeout(t));
+  listeningTimeouts = [];
+  listeningIsPaused = false;
+  document.getElementById('playBtn').style.display = 'block';
+  document.getElementById('pauseBtn').style.display = 'none';
+  document.getElementById('playBtn').innerHTML = '<i data-lucide="play" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px;"></i> Reproducir';
+  lucide.createIcons();
+}
+
+// ═══════════════════════════════════════
+// PROGRESS & GRADING
+// ═══════════════════════════════════════
+function updateProgress() {
+  let answered = 0, total = 75; // 20mc + 10rq + 10fill + 10rewrite + 5img + 10lq + 1writing = ~66 but we count individually
+  // MC
+  for(let i=0;i<20;i++) if(document.querySelector(`input[name="mc${i}"]:checked`)) answered++;
+  // Reading
+  for(let i=0;i<10;i++) if(document.querySelector(`input[name="rq${i}"]:checked`)) answered++;
+  // Fill
+  for(let i=0;i<10;i++) if((document.getElementById(`fill-${i}`)?.value||'').trim()) answered++;
+  // Rewrite
+  for(let i=0;i<10;i++) if((document.getElementById(`rewrite-${i}`)?.value||'').trim()) answered++;
+  // Images
+  for(let i=0;i<5;i++) if((document.getElementById(`imgdesc-${i}`)?.value||'').trim()) answered++;
+  // Listening
+  for(let i=0;i<10;i++) if(document.querySelector(`input[name="lq${i}"]:checked`)) answered++;
+  // Writing
+  const wt = (document.getElementById('writing-main')?.value||'').trim();
+  if(wt && wt.split(/\s+/).length >= 10) answered++;
+  total = 66;
+
+  const pct = Math.min(100, Math.round(answered/total*100));
+  document.getElementById('examProgress').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = pct+'% completado';
+}
+
+function submitExam() {
+  let score = 0, maxAuto = 0, html = '';
+
+  // MC
+  html += '<h4 style="margin:16px 0 8px;color:#6366f1;">1️⃣ Opción Múltiple</h4>';
+  mcQuestions.forEach((q,i) => {
+    maxAuto++;
+    const sel = document.querySelector(`input[name="mc${i}"]:checked`);
+    const card = document.getElementById(`mc-${i}`);
+    const userVal = sel ? parseInt(sel.value) : -1;
+    const correct = userVal === q.a;
+    if(correct) score++;
+    if(card) card.className = 'q-card '+(sel ? (correct?'correct':'incorrect') : '');
+    // Highlight options
+    card?.querySelectorAll('.opt-label').forEach((lbl,j)=>{
+      lbl.classList.remove('selected-correct','selected-wrong','was-correct');
+      if(j===q.a && !correct) lbl.classList.add('was-correct');
+      if(j===userVal && correct) lbl.classList.add('selected-correct');
+      if(j===userVal && !correct) lbl.classList.add('selected-wrong');
+    });
+    html += `<p style="font-size:13px;margin:2px 0;">${i+1}. ${correct?'✅':'❌'} Tu: <b>${userVal>=0?q.o[userVal]:'(sin respuesta)'}</b> | Correcta: <b>${q.o[q.a]}</b></p>`;
+  });
+
+  // Reading
+  html += '<h4 style="margin:16px 0 8px;color:#6366f1;">2️⃣ Comprensión Lectora</h4>';
+  readingQuestions.forEach((q,i) => {
+    maxAuto++;
+    const sel = document.querySelector(`input[name="rq${i}"]:checked`);
+    const card = document.getElementById(`rq-${i}`);
+    const userVal = sel ? parseInt(sel.value) : -1;
+    const correct = userVal === q.a;
+    if(correct) score++;
+    if(card) card.className = 'q-card '+(sel ? (correct?'correct':'incorrect') : '');
+    card?.querySelectorAll('.opt-label').forEach((lbl,j)=>{
+      lbl.classList.remove('selected-correct','selected-wrong','was-correct');
+      if(j===q.a && !correct) lbl.classList.add('was-correct');
+      if(j===userVal && correct) lbl.classList.add('selected-correct');
+      if(j===userVal && !correct) lbl.classList.add('selected-wrong');
+    });
+    html += `<p style="font-size:13px;margin:2px 0;">${i+1}. ${correct?'✅':'❌'} Tu: <b>${userVal>=0?q.o[userVal]:'(sin respuesta)'}</b> | Correcta: <b>${q.o[q.a]}</b></p>`;
+  });
+
+  // Listening
+  html += '<h4 style="margin:16px 0 8px;color:#6366f1;">6️⃣ Escucha</h4>';
+  listeningQuestions.forEach((q,i) => {
+    maxAuto++;
+    const sel = document.querySelector(`input[name="lq${i}"]:checked`);
+    const card = document.getElementById(`lq-${i}`);
+    const userVal = sel ? parseInt(sel.value) : -1;
+    const correct = userVal === q.a;
+    if(correct) score++;
+    if(card) card.className = 'q-card '+(sel ? (correct?'correct':'incorrect') : '');
+    card?.querySelectorAll('.opt-label').forEach((lbl,j)=>{
+      lbl.classList.remove('selected-correct','selected-wrong','was-correct');
+      if(j===q.a && !correct) lbl.classList.add('was-correct');
+      if(j===userVal && correct) lbl.classList.add('selected-correct');
+      if(j===userVal && !correct) lbl.classList.add('selected-wrong');
+    });
+    html += `<p style="font-size:13px;margin:2px 0;">${i+1}. ${correct?'✅':'❌'} Tu: <b>${userVal>=0?q.o[userVal]:'(sin respuesta)'}</b> | Correcta: <b>${q.o[q.a]}</b></p>`;
+  });
+
+  // Fill
+  html += '<h4 style="margin:16px 0 8px;color:#6366f1;">3️⃣ Completar</h4>';
+  fillQuestions.forEach((q,i) => {
+    const v = (document.getElementById(`fill-${i}`)?.value||'').trim().toLowerCase();
+    const isCorrect = q.a.some(a => v.includes(a.toLowerCase()));
+    html += `<p style="font-size:13px;margin:2px 0;">${i+1}. Tu: <b>"${v||'(vacío)'}"</b> | Esperado: <b>${q.a.join(' / ')}</b></p>`;
+  });
+
+  // Rewrite
+  html += '<h4 style="margin:16px 0 8px;color:#6366f1;">4️⃣ Reescribir</h4>';
+  rewriteQuestions.forEach((q,i) => {
+    const v = (document.getElementById(`rewrite-${i}`)?.value||'').trim();
+    html += `<p style="font-size:13px;margin:2px 0;">${i+1}. Tu: <b>"${v||'(vacío)'}"</b><br>Respuesta sugerida: <b>${q.a}</b></p>`;
+  });
+
+  // Images
+  html += '<h4 style="margin:16px 0 8px;color:#6366f1;">5️⃣ Imágenes</h4>';
+  imageDescQuestions.forEach((q,i) => {
+    const v = (document.getElementById(`imgdesc-${i}`)?.value||'').trim();
+    html += `<p style="font-size:13px;margin:2px 0;">${i+1}. ${v ? `"${v.substring(0,100)}${v.length>100?'...':''}"` : '(vacío)'}</p>`;
+  });
+
+  // Writing
+  html += '<h4 style="margin:16px 0 8px;color:#6366f1;">7️⃣ Escritura</h4>';
+  const wt = (document.getElementById('writing-main')?.value||'').trim();
+  const wc = wt ? wt.split(/\s+/).length : 0;
+  html += `<p style="font-size:13px;">Palabras escritas: <b>${wc}</b>/150 ${wc>=150?'✅':'⚠️ Insuficiente'}</p>`;
+
+  // Summary
+  const pct = Math.round(score/maxAuto*100);
+  const grade = pct>=90?'A':pct>=80?'B':pct>=70?'C':pct>=60?'D':'F';
+  const summaryHtml = `
+    <div style="text-align:center;margin-bottom:20px;padding:20px;background:#12141c;border-radius:12px;">
+      <div style="font-size:48px;font-weight:800;color:${pct>=70?'#22c55e':'#ef4444'}">${pct}%</div>
+      <div style="font-size:14px;color:#9ca0b0;">Calificación automática: <b>${score}/${maxAuto}</b> (Nota: <b>${grade}</b>)</div>
+      <p style="font-size:12px;color:#6b7080;margin:8px 0 0;">Las secciones de completar, reescribir, imágenes y escritura requieren revisión manual.</p>
+    </div>`;
+
+  document.getElementById('resultsBody').innerHTML = summaryHtml + html;
+  document.getElementById('resultsOverlay').classList.add('show');
+}
+
+function closeResults() {
+  document.getElementById('resultsOverlay').classList.remove('show');
+}
+
+// ═══════════════════════════════════════
+// SECTION SWITCHING
+// ═══════════════════════════════════════
+function showSection(id) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.section===id));
+  document.getElementById('studySection').style.display = id==='study'?'block':'none';
+  document.getElementById('examSection').style.display = id==='exam'?'block':'none';
+  document.querySelector('.app-wrapper').scrollTop = 0;
+}
+
+// ═══════════════════════════════════════
+// ELEMENT SDK
+// ═══════════════════════════════════════
+const defaultConfig = {
+  site_title: 'English B1 Study & Exam',
+  background_color: '#0f1117',
+  surface_color: '#181b25',
+  text_color: '#e2e4e9',
+  accent_color: '#6366f1',
+  muted_color: '#9ca0b0',
+  font_family: 'Outfit',
+  font_size: 16
+};
+
+function applyConfig(config) {
+  const t = config.site_title || defaultConfig.site_title;
+  const el = document.getElementById('siteTitle');
+  if(el) el.innerHTML = `<span style="color:${config.accent_color||defaultConfig.accent_color}">📘</span> ${t}`;
+
+  const bg = config.background_color || defaultConfig.background_color;
+  const sf = config.surface_color || defaultConfig.surface_color;
+  const tx = config.text_color || defaultConfig.text_color;
+  const ac = config.accent_color || defaultConfig.accent_color;
+  const mt = config.muted_color || defaultConfig.muted_color;
+  const ff = config.font_family || defaultConfig.font_family;
+  const fs = config.font_size || defaultConfig.font_size;
+
+  const wrapper = document.getElementById('appWrapper');
+  wrapper.style.setProperty('--accent', ac);
+  wrapper.style.background = bg;
+  wrapper.style.color = tx;
+  wrapper.style.fontFamily = `${ff}, sans-serif`;
+  wrapper.style.fontSize = fs+'px';
+
+  document.getElementById('topHeader').style.background = sf;
+  document.querySelectorAll('.topic-card, .q-card, .results-panel').forEach(e => e.style.background = sf);
+}
+
+if(window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => applyConfig(config),
+    mapToCapabilities: (config) => ({
+      recolorables: [
+        {get:()=>config.background_color||defaultConfig.background_color, set:v=>{config.background_color=v;window.elementSdk.setConfig({background_color:v})}},
+        {get:()=>config.surface_color||defaultConfig.surface_color, set:v=>{config.surface_color=v;window.elementSdk.setConfig({surface_color:v})}},
+        {get:()=>config.text_color||defaultConfig.text_color, set:v=>{config.text_color=v;window.elementSdk.setConfig({text_color:v})}},
+        {get:()=>config.accent_color||defaultConfig.accent_color, set:v=>{config.accent_color=v;window.elementSdk.setConfig({accent_color:v})}},
+        {get:()=>config.muted_color||defaultConfig.muted_color, set:v=>{config.muted_color=v;window.elementSdk.setConfig({muted_color:v})}}
+      ],
+      borderables: [],
+      fontEditable: {get:()=>config.font_family||defaultConfig.font_family, set:v=>{config.font_family=v;window.elementSdk.setConfig({font_family:v})}},
+      fontSizeable: {get:()=>config.font_size||defaultConfig.font_size, set:v=>{config.font_size=v;window.elementSdk.setConfig({font_size:v})}}
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ['site_title', config.site_title || defaultConfig.site_title]
+    ])
+  });
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+renderStudy();
+renderExam();
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e513b78a5f9b61c',t:'MTc3NDk3OTgwMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
